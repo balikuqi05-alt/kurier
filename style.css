@@ -519,3 +519,56 @@ body.nav-on .toast { top: calc(var(--safe-t) + 132px); }
 .cs-top:has(.tag-late) .cs-eta span:last-child { display: none; }
 body.nav-on #card .cs:not(.arrived) .cs-info .pill.warn { display: none; }
 .me-dot.maplibregl-marker { z-index: 5; }
+
+/* ===================== v17: Wow ===================== */
+/* Startbild */
+#splash { position: fixed; inset: 0; z-index: 100; background: var(--green); display: grid; place-items: center; transition: opacity .45s ease, visibility 0s linear .45s; }
+#splash .sp-in { display: grid; justify-items: center; gap: 22px; animation: spIn .7s cubic-bezier(.2,1.3,.3,1) both; }
+#splash img { width: 168px; height: auto; filter: drop-shadow(0 14px 22px rgba(20,33,15,.28)); }
+#splash .sp-bar { width: 96px; height: 5px; border-radius: 5px; background: rgba(20,33,15,.18); overflow: hidden; }
+#splash .sp-bar i { display: block; width: 40%; height: 100%; border-radius: 5px; background: var(--ink); animation: spBar 1s ease-in-out infinite; }
+#splash.out { opacity: 0; visibility: hidden; }
+#splash.out .sp-in { transform: scale(1.08); transition: transform .45s ease; }
+@keyframes spIn { from { opacity: 0; transform: scale(.82) translateY(10px); } }
+@keyframes spBar { 0% { transform: translateX(-110%); } 100% { transform: translateX(260%); } }
+
+/* Pins: Hülle bewegt MapLibre, der innere Pin wird animiert */
+.mk { z-index: 1; }
+.mk.mk-now { z-index: 3; }
+.pin { position: relative; }
+.pin.drop { animation: pinDrop .6s cubic-bezier(.2,1.5,.4,1) both; }
+@keyframes pinDrop { 0% { transform: translateY(-46px) scale(.5); opacity: 0; } 55% { opacity: 1; } 100% { transform: none; } }
+.pin.stop.now::after { content: ''; position: absolute; inset: -3px; border-radius: 50%; border: 3px solid var(--green); animation: pinPulse 1.9s cubic-bezier(.2,.8,.2,1) infinite; pointer-events: none; }
+@keyframes pinPulse { 0% { transform: scale(1); opacity: .95; } 100% { transform: scale(2.2); opacity: 0; } }
+.me-ring { position: absolute; inset: -6px; border-radius: 50%; background: rgba(30,136,229,.28); animation: meRing 2.4s ease-out infinite; }
+@keyframes meRing { 0% { transform: scale(.6); opacity: .9; } 100% { transform: scale(2.4); opacity: 0; } }
+
+/* Geschäfts-Popup der Karte */
+.maplibregl-popup-content { border-radius: 18px !important; padding: 12px 14px !important; font: 600 14px/1.35 Archivo, system-ui, sans-serif; box-shadow: 0 14px 34px -12px rgba(20,33,15,.5) !important; }
+
+/* Geliefert-Feier */
+#yay { position: fixed; inset: 0; z-index: 90; display: grid; place-content: center; justify-items: center; gap: 10px; pointer-events: none; opacity: 0; }
+#yay.go { animation: yayFade 1.5s ease both; }
+#yay .yay-c { position: relative; width: 128px; height: 128px; }
+#yay svg { position: relative; width: 128px; height: 128px; }
+#yay circle { fill: var(--green); stroke: none; transform-origin: 50% 50%; }
+#yay path { fill: none; stroke: var(--ink); stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 40; stroke-dashoffset: 40; }
+#yay.go circle { animation: yayPop .55s cubic-bezier(.2,1.6,.4,1) both; }
+#yay.go path { animation: yayTick .4s .25s ease-out forwards; }
+#yay .yay-ring { position: absolute; inset: 0; border-radius: 50%; border: 4px solid var(--green); opacity: 0; }
+#yay.go .yay-ring { animation: yayRing .9s .1s ease-out both; }
+#yay.go .yay-ring.r2 { animation-delay: .3s; }
+#yay b { font: 900 26px/1 Archivo, system-ui, sans-serif; font-stretch: 120%; color: var(--ink); background: #fff; padding: 10px 18px; border-radius: 999px; box-shadow: 0 14px 30px -12px rgba(20,33,15,.5); }
+#yay small { font: 800 16px/1 Archivo, system-ui, sans-serif; color: var(--ink); background: var(--green); padding: 8px 14px; border-radius: 999px; }
+#yay.go b, #yay.go small { animation: yayUp .5s .2s cubic-bezier(.2,1.4,.4,1) both; }
+#yay.go small { animation-delay: .35s; }
+@keyframes yayFade { 0% { opacity: 0; } 8% { opacity: 1; } 78% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes yayPop { 0% { transform: scale(.2); } 100% { transform: scale(1); } }
+@keyframes yayTick { to { stroke-dashoffset: 0; } }
+@keyframes yayRing { 0% { transform: scale(.8); opacity: .9; } 100% { transform: scale(2); opacity: 0; } }
+@keyframes yayUp { 0% { transform: translateY(18px) scale(.9); opacity: 0; } 100% { transform: none; opacity: 1; } }
+
+@media (prefers-reduced-motion: reduce) {
+  #splash .sp-in, .pin.drop, .pin.stop.now::after, .me-ring, #yay.go * { animation: none !important; }
+  #yay path { stroke-dashoffset: 0; }
+}

@@ -439,14 +439,25 @@ function learnDrive(actualSec, predictedSec) {
 }
 
 // --- Routendienst OSRM (gratis) ---
+// Zwei Gratis-Server: zuerst FOSSGIS (stabiler), sonst der OSRM-Demo-Server
+async function osrmFetch(path) {
+  const hosts = ['https://routing.openstreetmap.de/routed-car/', 'https://router.project-osrm.org/'];
+  let last;
+  for (const h of hosts) {
+    const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 6000);
+    try { const r = await fetch(h + path, { signal: ctl.signal }); if (r.ok) return r; last = new Error('HTTP ' + r.status); }
+    catch (e) { last = e; } finally { clearTimeout(t); }
+  }
+  throw last;
+}
 const osrmCoords = pts => pts.map(p => `${p.lng.toFixed(6)},${p.lat.toFixed(6)}`).join(';');
 async function osrmTable(pts) {
-  const r = await fetch(`https://router.project-osrm.org/table/v1/driving/${osrmCoords(pts)}?annotations=duration`);
+  const r = await osrmFetch(`table/v1/driving/${osrmCoords(pts)}?annotations=duration`);
   const j = await r.json(); if (j.code !== 'Ok') throw new Error(j.code);
   return j.durations.map(row => row.map(v => v == null ? 1e6 : v));
 }
 async function osrmRoute(pts, steps) {
-  const r = await fetch(`https://router.project-osrm.org/route/v1/driving/${osrmCoords(pts)}?overview=full&geometries=geojson${steps ? '&steps=true' : ''}`);
+  const r = await osrmFetch(`route/v1/driving/${osrmCoords(pts)}?overview=full&geometries=geojson${steps ? '&steps=true' : ''}`);
   const j = await r.json(); if (j.code !== 'Ok') throw new Error(j.code);
   const rt = j.routes[0];
   return { geo: rt.geometry, legs: rt.legs.map(l => l.duration), legDist: rt.legs.map(l => l.distance), dist: rt.distance, dur: rt.duration, steps: steps ? rt.legs[0].steps : null };
@@ -1306,7 +1317,19 @@ document.addEventListener('click', e => {
   if (np) { e.preventDefault(); closeDialogIfOpen(); const [lat, lng, ...l] = np.dataset.navpt.split(','); live.target = { p: { lat: +lat, lng: +lng }, label: l.join(',') }; showView('karte'); updateRoute(true); renderCard(); }
 });
 function goTo(orderId) { live.target = orderId ? { orderId } : null; showView('karte'); updateRoute(true); renderAll(); }
+// Wow beim Abliefern: grüner Haken springt auf, Trinkgeld fliegt hoch
+function celebrate(big, small) {
+  const el = $('#yay'); if (!el) return;
+  el.innerHTML = `<div class="yay-c"><span class="yay-ring"></span><span class="yay-ring r2"></span>
+    <svg viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="24"/><path d="M15 27l7 7 15-16"/></svg></div>
+    <b>${esc(big)}</b>${small ? `<small>${esc(small)}</small>` : ''}`;
+  el.classList.remove('go'); void el.offsetWidth; el.classList.add('go');
+  navigator.vibrate?.([30, 50, 30]);
+  clearTimeout(celebrate._t); celebrate._t = setTimeout(() => el.classList.remove('go'), 1500);
+}
 function afterDelivered() {
+  const last = doneStops().sort((a, b) => (b.doneAt || 0) - (a.doneAt || 0))[0];
+  celebrate(openStops().length ? 'Geliefert' : 'Tour fertig!', last && +last.tip > 0 ? `+ CHF ${fr(last.tip)} Trinkgeld` : '');
   live.target = null;
   const nx = openStops()[0];
   if (nx) toast(`➡️ Weiter: ${db.customers[nx.custId]?.street || ''}`, 2200);
@@ -1469,7 +1492,7 @@ async function routeFromTo(a, b) {
 }
 const OSRM_DIR = { left: 'links', right: 'rechts', 'slight left': 'leicht links', 'slight right': 'leicht rechts', 'sharp left': 'scharf links', 'sharp right': 'scharf rechts', straight: 'geradeaus', uturn: 'wenden' };
 async function osrmNav(a, b) {
-  const r = await fetch(`https://router.project-osrm.org/route/v1/driving/${osrmCoords([a, b])}?overview=full&geometries=geojson&steps=true`);
+  const r = await osrmFetch(`route/v1/driving/${osrmCoords([a, b])}?overview=full&geometries=geojson&steps=true`);
   const j = await r.json(); if (j.code !== 'Ok') throw new Error(j.code);
   const rt = j.routes[0];
   const steps = rt.legs[0].steps.map(s => {
@@ -2077,7 +2100,10 @@ addEventListener('offline', toastNet);
   renderBadge();
   if (!db.settings.base) geocode(SUBITO.street, SUBITO.plz, SUBITO.ort).then(p => { if (p && !db.settings.base) { db.settings.base = p; save(); renderAll(); } });
   startGps();
-  initMap().then(renderCard);
+  // Startbild: weg, sobald die Karte steht (spätestens nach 2.5 Sek.)
+  const hideSplash = () => { const sp = $('#splash'); if (sp && !sp.classList.contains('out')) { sp.classList.add('out'); setTimeout(() => sp.remove(), 600); } };
+  setTimeout(hideSplash, 2500);
+  initMap().then(() => { renderCard(); setTimeout(hideSplash, 350); });
   setTimeout(warmOcr, 2000);
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(reg => {
