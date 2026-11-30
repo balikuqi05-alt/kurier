@@ -57,7 +57,7 @@ window.SWISSMAP = (() => {
   E.follow = (p, hd, driving) => {
     if (!m) return;
     mode = driving ? 'drive' : 'follow';
-    m.easeTo({ center: [p.lng, p.lat], zoom: driving ? 17.5 : Math.max(m.getZoom(), 17), pitch: driving ? 62 : 45, bearing: driving ? hd || 0 : 0,
+    m.easeTo({ center: [p.lng, p.lat], zoom: driving ? ((p.speed || 0) > 16 ? 16.5 : 17) : Math.max(m.getZoom(), 17), pitch: driving ? 55 : 0, bearing: driving ? hd || 0 : 0,
       padding: (() => { const a = viewArea(), v = a.H - a.top - a.bottom; return driving ? { top: a.top + v * 0.4, bottom: a.bottom, left: 0, right: 0 } : { top: a.top, bottom: a.bottom, left: 0, right: 0 }; })(), duration: 800 });
   };
   E.onClick = cb => m.on('click', e => cb({ lat: e.lngLat.lat, lng: e.lngLat.lng }));

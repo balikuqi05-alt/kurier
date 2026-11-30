@@ -479,7 +479,22 @@ i.ph-bold, i.ph-fill { font-size: 1.15em; line-height: 1; vertical-align: -0.15e
 
 /* Während der Navigation: Suche weg, Karte kompakt, Banner oben */
 body.nav-on .topbar, body.nav-on #mapResults { opacity: 0; pointer-events: none; transform: translateY(-12px); transition: opacity .2s, transform .2s; }
-body.nav-on #card .items, body.nav-on #card .cs-note { display: none; }
+body.nav-on #card .cs-note { display: none; }
+/* Fahrmodus: Essen kompakt in einer Zeile (Bild + Anzahl + Name) */
+body.nav-on #card .items { margin-top: 8px; gap: 6px; }
+body.nav-on #card .it { padding: 3px 12px 3px 3px; gap: 7px; }
+body.nav-on #card .it-img { width: 34px; height: 34px; }
+body.nav-on #card .it-img b { min-width: 17px; height: 17px; line-height: 17px; font-size: 10.5px; top: -4px; right: -5px; }
+body.nav-on #card .it-t b { font-size: 13px; }
+body.nav-on #card .it-t small { font-size: 11px; }
+body.nav-on #card .cs-title b { font-size: 18px; }
+
+/* Zentrieren-Knopf (erscheint im Fahrmodus, wenn du die Karte verschiebst) */
+.recenter { position: fixed; right: 14px; z-index: 25; bottom: calc(var(--recenter-b, 420px)); display: none; align-items: center; gap: 8px;
+  height: 48px; padding: 0 18px 0 14px; border: 0; border-radius: 999px; background: var(--ink); color: #fff; font: 800 15px/1 Archivo, system-ui, sans-serif;
+  box-shadow: 0 12px 28px -10px rgba(20,33,15,.6); }
+.recenter i { color: var(--green); font-size: 20px; }
+body.nav-on.free .recenter { display: inline-flex; animation: sbup .25s var(--ease); }
 body #navbar { grid-template-columns: auto minmax(0, 1fr) auto; column-gap: 12px; padding: 12px; }
 body #navbar .nv-ic { grid-row: auto; }
 body #navbar .nv-then { border-top: 0; padding-top: 0; margin-top: 4px; }
@@ -503,3 +518,4 @@ body #navbar .nv-then { border-top: 0; padding-top: 0; margin-top: 4px; }
 body.nav-on .toast { top: calc(var(--safe-t) + 132px); }
 .cs-top:has(.tag-late) .cs-eta span:last-child { display: none; }
 body.nav-on #card .cs:not(.arrived) .cs-info .pill.warn { display: none; }
+.me-dot.maplibregl-marker { z-index: 5; }

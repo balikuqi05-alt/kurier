@@ -1422,7 +1422,7 @@ async function initMap() {
   }
   MAP = eng; smap = map = eng;
   MAP.onClick(onMapClick);
-  MAP.onDrag(() => { if (follow) { follow = false; renderGpsPill(); } });
+  MAP.onDrag(() => { if (follow) { follow = false; renderGpsPill(); } if (nav.on) freeMap(); });
   renderMapPois();
   if (lastPos) MAP.me(lastPos, 0);
   updateRoute(true);
@@ -1573,7 +1573,23 @@ function navStart() {
   try { navigator.wakeLock?.request('screen').then(l => { nav.lock = l; }).catch(() => {}); } catch (e) { /* egal */ }
   speak('Route gestartet');
 }
+// Karte im Fahrmodus verschoben → Knopf „Zentrieren“, nach 8 Sek. automatisch zurück
+let freeTimer = null;
+function freeMap() {
+  document.body.classList.add('free');
+  const cd = $('#card .cs'); if (cd) document.documentElement.style.setProperty('--recenter-b', (innerHeight - cd.getBoundingClientRect().top + 12) + 'px');
+  $('#recenter').innerHTML = `${ic('navigation-arrow', true)} Zentrieren`;
+  clearTimeout(freeTimer); freeTimer = setTimeout(recenter, 8000);
+}
+function recenter() {
+  clearTimeout(freeTimer); document.body.classList.remove('free');
+  if (!nav.on) return;
+  follow = true; renderGpsPill();
+  if (MAP && lastPos) MAP.follow(lastPos, headingOf(lastPos), true);
+}
+$('#recenter').addEventListener('click', recenter);
 function navStop(quiet) {
+  clearTimeout(freeTimer); document.body.classList.remove('free');
   nav.on = false; follow = false; document.body.classList.remove('nav-on');
   try { nav.lock?.release(); } catch (e) { /* egal */ } nav.lock = null;
   if (MAP) { MAP.overview(); if (!quiet) fitRoute(); }
@@ -1743,7 +1759,7 @@ function cardHtml() {
     </div>
     <div class="cs-addr">
       <span class="cs-num">${i + 1}</span>
-      <div class="cs-title"><b>${esc(c.street)}</b><small>${esc(c.ort)}${eta ? ` · an <b class="due">${tm(eta)}</b>` : ''}${o.time ? ` · bis <b class="due">${esc(o.time)}</b>` : ''}${c.name ? ' · ' + esc(c.name) : ''}</small></div>
+      <div class="cs-title"><b>${esc(c.street)}</b><small>${esc(c.ort)}${eta ? ` · an <b class="due">${tm(eta)}</b>` : ''}${o.time && dueMs(o) ? ` · bis <b class="due">${esc(o.time)}</b>` : ''}${c.name ? ' · ' + esc(c.name) : ''}</small></div>
     </div>
     ${itemsHtml(o.items)}
     <div class="cs-info">
