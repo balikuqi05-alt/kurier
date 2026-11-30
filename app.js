@@ -1166,7 +1166,7 @@ const initials = (c) => {
 // Produkte einer Bestellung: runde Subito-Bilder mit Anzahl
 function itemsHtml(items, big) {
   if (!items || !items.length) return '';
-  return `<div class="items ${big ? 'big' : ''}">${items.map(it => `
+  return `<div class="items ${big === 'list' ? 'list' : big ? 'big' : ''}">${items.map(it => `
     <div class="it">
       <span class="it-img">${it.img ? `<img src="${esc(it.img)}" alt="" loading="lazy" referrerpolicy="no-referrer-when-downgrade">` : ic('bowl-food')}<b>${it.q}</b></span>
       <span class="it-t"><b>${esc(it.n)}</b>${it.opt ? `<small>${esc(it.opt)}</small>` : ''}</span>
@@ -1382,6 +1382,7 @@ function onGps(p) {
   lastPos = pos; gpsState.status = 'ok'; renderGpsPill();
   pos.hd = headingOf(pos); nav.hd = pos.hd; lastFix = pos;
   showMe(pos);
+  if (!follow && MAP && !pick && (pos.speed || 0) > 4 && Date.now() - lastDrag > 15000 && $('#mapResults').hidden) setFollow(true);
   if (follow && MAP) MAP.follow(pos, pos.hd, nav.on);
   if (pos.acc <= 80) detectArrival(pos);
   updateRoute(first);
@@ -1412,6 +1413,7 @@ function renderGpsPill() {
   const b = $('#gpsPill'); if (!b) return;
   const s = gpsState.status;
   b.className = 'gps ' + s + (follow && s === 'ok' ? ' follow' : '');
+  $('#locate')?.classList.toggle('on', !!follow);
   $('.g-txt', b).textContent = s === 'ok' ? `±${Math.round(lastPos?.acc || 0)} m` : s === 'search' ? 'sucht…' : s === 'denied' ? 'GPS aus' : s === 'none' ? 'kein GPS' : 'GPS ?';
 }
 $('#gpsPill').addEventListener('click', () => {
@@ -1445,7 +1447,7 @@ async function initMap() {
   }
   MAP = eng; smap = map = eng;
   MAP.onClick(onMapClick);
-  MAP.onDrag(() => { if (follow) { follow = false; renderGpsPill(); } if (nav.on) freeMap(); });
+  MAP.onDrag(() => { lastDrag = Date.now(); if (follow) setFollow(false); if (nav.on) freeMap(); });
   renderMapPois();
   if (lastPos) MAP.me(lastPos, 0);
   updateRoute(true);
@@ -1596,6 +1598,22 @@ function navStart() {
   try { navigator.wakeLock?.request('screen').then(l => { nav.lock = l; }).catch(() => {}); } catch (e) { /* egal */ }
   speak('Route gestartet');
 }
+// Schwebende Knöpfe (Folgen / Zentrieren) sitzen direkt über der Lieferkarte
+function placeFloat() {
+  const cd = $('#card .cs'); const b = cd ? innerHeight - cd.getBoundingClientRect().top + 12 : 120;
+  document.documentElement.style.setProperty('--recenter-b', Math.max(110, b) + 'px');
+}
+addEventListener('resize', placeFloat);
+let lastDrag = 0;
+function setFollow(on) {
+  follow = on; renderGpsPill();
+  $('#locate')?.classList.toggle('on', on);
+  if (on && MAP && lastPos) MAP.follow(lastPos, headingOf(lastPos), nav.on);
+}
+$('#locate').addEventListener('click', () => {
+  if (gpsState.status !== 'ok') { $('#gpsPill').click(); return; }
+  setFollow(!follow); if (!follow) fitRoute();
+});
 // Karte im Fahrmodus verschoben → Knopf „Zentrieren“, nach 8 Sek. automatisch zurück
 let freeTimer = null;
 function freeMap() {
@@ -1750,6 +1768,7 @@ function renderCard() {
   const tg = currentTarget(), key = tg ? (tg.o ? tg.o.id : tg.kind + (tg.label || '')) : '';
   const isNew = key !== el._k; el._k = key;
   el.innerHTML = isNew ? html.replace('<div class="cs', '<div class="cs new') : html; el._h = html;
+  requestAnimationFrame(placeFloat);
 }
 function cardHtml() {
   const tg = currentTarget();
@@ -1782,17 +1801,22 @@ function cardHtml() {
     </div>
     <div class="cs-addr">
       <span class="cs-num">${i + 1}</span>
-      <div class="cs-title"><b>${esc(c.street)}</b><small>${esc(c.ort)}${eta ? ` · an <b class="due">${tm(eta)}</b>` : ''}${o.time && dueMs(o) ? ` · bis <b class="due">${esc(o.time)}</b>` : ''}${c.name ? ' · ' + esc(c.name) : ''}</small></div>
+      <div class="cs-title"><b>${esc(c.street)}</b><small>${esc([c.plz, c.ort].filter(Boolean).join(' '))}${eta ? ` · an <b class="due">${tm(eta)}</b>` : ''}${o.time && dueMs(o) ? ` · bis <b class="due">${esc(o.time)}</b>` : ''}</small></div>
     </div>
-    ${itemsHtml(o.items)}
+    <button type="button" class="cs-cust" data-cust="${esc(c.id)}">
+      <span class="av sm">${esc(initials(c))}</span>
+      <span class="cc-t"><b>${esc(c.name || 'Kunde')}</b><small>${[c.phone ? esc(c.phone.replace(/^(\d{3})(\d{3})(\d{2})(\d{2})$/, '$1 $2 $3 $4')) : '', (() => { const n = custStats(c).n; return n > 1 ? `${n}× bestellt` : 'neu'; })()].filter(Boolean).join(' · ')}</small></span>
+      ${ic('caret-right')}
+    </button>
     <div class="cs-info">
-      <span class="pill ${cash ? 'cash' : ''}">${cash ? `${ic('money', true)} ${fr(o.amount)} kassieren` : `${ic(o.pay === 'karte' ? 'credit-card' : 'check-circle', true)} ${o.pay === 'online' ? 'Bezahlt' : payLabel(o.pay)} · ${fr(o.amount)}`}</span>
-      ${(c.tags || []).map(t => `<span class="pill warn" title="${esc(t)}">${ic(TAG_ICON[t] || 'warning')}${arrived ? ' ' + esc(t.replace(' – anrufen', '')) : ''}</span>`).join('')}
-      ${o.etage ? `<span class="pill">${ic('buildings', true)} ${/^\d+$/.test(o.etage) ? esc(o.etage) + '. Stock' : esc(o.etage)}</span>` : ''}
+      <span class="pill ${cash ? 'cash' : 'paid'}">${cash ? `${ic('money', true)} ${fr(o.amount)} kassieren` : `${ic(o.pay === 'karte' ? 'credit-card' : 'check-circle', true)} ${o.pay === 'online' ? 'Bezahlt' : payLabel(o.pay)} · ${fr(o.amount)}`}</span>
+      ${o.etage ? `<span class="pill floor">${ic('buildings', true)} ${/^-?\d+$/.test(o.etage) ? (o.etage === '0' ? 'Parterre' : esc(o.etage) + '. Stock') : esc(o.etage)}</span>` : ''}
+      ${(c.tags || []).map(t => `<span class="pill warn">${ic(TAG_ICON[t] || 'warning', true)} ${esc(t.replace(' – anrufen', ''))}</span>`).join('')}
       ${o.check ? `<button type="button" class="pill check" data-cust="${esc(c.id)}">${ic('seal-warning', true)} Adresse prüfen</button>` : ''}
     </div>
-    ${o.note ? `<div class="cs-remark">${ic('chat-circle-text', true)}<span>${esc(o.note)}</span></div>` : ''}
-    ${arrived && c.notes ? `<div class="cs-note">${ic('note-pencil')} ${esc(c.notes)}</div>` : ''}
+    ${o.note ? `<div class="cs-remark">${ic('chat-circle-text', true)}<span><b>Bemerkung</b>${esc(o.note)}</span></div>` : ''}
+    ${c.notes ? `<div class="cs-remark mine">${ic('note-pencil', true)}<span><b>Deine Notiz</b>${esc(c.notes)}</span></div>` : ''}
+    ${itemsHtml(o.items, 'list')}
     <div class="cs-btns">
       ${c.phone ? `<a class="btn call ${late > 0 ? 'late' : ''}" href="tel:${esc(c.phone)}" aria-label="Anrufen">${ic('phone', true)}</a>` : ''}
       ${arrived || nav.on

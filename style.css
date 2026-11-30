@@ -572,3 +572,51 @@ body.nav-on #card .cs:not(.arrived) .cs-info .pill.warn { display: none; }
   #splash .sp-in, .pin.drop, .pin.stop.now::after, .me-ring, #yay.go * { animation: none !important; }
   #yay path { stroke-dashoffset: 0; }
 }
+
+/* ===================== v18: Alles auf einen Blick ===================== */
+#card .cs { max-height: 52vh; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
+#card .cs::-webkit-scrollbar { display: none; }
+body.nav-on #card .cs { max-height: 44vh; }
+#card .cs-btns { position: sticky; bottom: -12px; background: linear-gradient(transparent, #fff 22%); padding-top: 10px; margin-bottom: -2px; z-index: 2; }
+
+/* Kunde: Name ganz, Telefon, wie oft bestellt */
+.cs-cust { display: flex; align-items: center; gap: 11px; width: 100%; margin-top: 10px; padding: 8px 12px 8px 8px; border: 0; border-radius: 18px; background: var(--soft); color: var(--ink); font: inherit; text-align: left; }
+.cs-cust .av.sm { width: 40px; height: 40px; font-size: 14px; }
+.cs-cust .cc-t { flex: 1; min-width: 0; }
+.cs-cust .cc-t b { display: block; font-size: 16px; font-weight: 800; line-height: 1.2; overflow-wrap: anywhere; }
+.cs-cust .cc-t small { display: block; color: var(--ink-3); font-size: 13px; font-weight: 650; }
+.cs-cust > i { color: var(--ink-3); }
+
+/* Infos: immer mit Text */
+.cs-info { display: flex; flex-wrap: wrap; gap: 6px; }
+.pill.floor { background: var(--ink); color: #fff; }
+.pill.floor i { color: var(--green); }
+.pill.warn { background: #FFF1E6; color: #8A3B00; box-shadow: inset 0 0 0 1px #FFD9BC; }
+.pill.warn i { color: #E8590C; }
+.pill.paid i { color: #3c9a10; }
+
+/* Bemerkung vom Zettel + eigene Notiz: gross und klar */
+.cs-remark { align-items: flex-start; }
+.cs-remark span { display: block; }
+.cs-remark span b { display: block; font-size: 11px; font-weight: 900; letter-spacing: .06em; text-transform: uppercase; opacity: .7; margin-bottom: 1px; }
+.cs-remark.mine { background: #EAF6FF; box-shadow: inset 0 0 0 1px #CBE6FA; }
+.cs-remark.mine i { color: #1565c0; }
+
+/* Produkte als Liste: Bild · Anzahl · Name · Extras (z. B. „geschnitten“) */
+.items.list { flex-direction: column; overflow: visible; margin: 10px 0 0; padding: 0; gap: 6px; }
+.items.list .it { max-width: none; border-radius: 18px; padding: 5px 12px 5px 5px; }
+.items.list .it-img { width: 44px; height: 44px; }
+.items.list .it-t b { white-space: normal; font-size: 15px; }
+.items.list .it-t small { white-space: normal; font-size: 13px; color: #8A3B00; font-weight: 700; }
+body.nav-on #card .items.list .it-img { width: 36px; height: 36px; }
+
+/* Folgen-Knopf (Karte fährt mit dir mit) */
+.locate { position: fixed; right: 14px; bottom: var(--recenter-b, 420px); z-index: 24; width: 52px; height: 52px; border: 0; border-radius: 50%;
+  background: #fff; color: var(--ink); display: grid; place-items: center; font-size: 24px; box-shadow: 0 10px 26px -8px rgba(20,33,15,.55), 0 0 0 1px var(--line);
+  transition: background .2s, color .2s, transform .15s, bottom .3s cubic-bezier(.2,.8,.2,1); }
+.locate:active { transform: scale(.92); }
+.locate.on { background: var(--ink); color: var(--green); }
+.locate.on i { animation: locPop .35s cubic-bezier(.2,1.5,.4,1); }
+@keyframes locPop { 0% { transform: scale(.6); } 100% { transform: none; } }
+body.nav-on .locate, body.cam-open .locate { display: none; }
+.view:not(#view-karte).active ~ .locate { display: none; }

@@ -1,6 +1,6 @@
 // Offline-Speicher für die App-Hülle (v10). Karte, Adresssuche und Routen brauchen Internet.
-const CACHE = 'subito-v17';
-const SHELL = ['./', 'index.html', 'style.css?v=17', 'motion.css?v=17', 'ai.js?v=17', 'map-google.js?v=17', 'map-swiss.js?v=17', 'app.js?v=17', 'products.js?v=17', 'subito-logo.png'];
+const CACHE = 'subito-v18';
+const SHELL = ['./', 'index.html', 'style.css?v=18', 'motion.css?v=18', 'ai.js?v=18', 'map-google.js?v=18', 'map-swiss.js?v=18', 'app.js?v=18', 'products.js?v=18', 'subito-logo.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
