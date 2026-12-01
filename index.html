@@ -2,96 +2,88 @@
 <html lang="de">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
-  <meta name="theme-color" content="#ffffff">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
+  <meta name="theme-color" content="#f2f2f7">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Subito">
   <meta name="robots" content="noindex, nofollow">
   <title>Subito</title>
-  <link rel="manifest" href="manifest.webmanifest?v=8">
+  <link rel="manifest" href="manifest.webmanifest?v=9">
   <link rel="icon" href="icon-192.png?v=8" type="image/png">
   <link rel="apple-touch-icon" href="apple-touch-icon.png?v=8">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..900&display=swap">
+  <link rel="preconnect" href="https://vectortiles.geo.admin.ch" crossorigin>
   <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/bold/style.css">
   <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/fill/style.css">
-  <link rel="stylesheet" href="style.css?v=21">
-  <link rel="stylesheet" href="motion.css?v=21">
-  <link rel="stylesheet" href="ios.css?v=21">
+  <link rel="stylesheet" href="app.css?v=30">
 </head>
 <body>
-  <div id="splash" aria-hidden="true"><div class="sp-in"><img src="subito-logo.png" alt=""><span class="sp-bar"><i></i></span></div></div>
-  <div id="yay" aria-live="polite"></div>
+  <div id="splash" aria-hidden="true"><img src="subito-logo.png" alt=""></div>
 
-  <main>
-    <!-- KARTE = Startbildschirm -->
-    <section id="view-karte" class="view active" aria-label="Karte">
-      <div id="map"></div>
-      <div id="navbar" role="status" aria-live="polite"></div>
-      <button id="recenter" class="recenter" type="button" aria-label="Karte auf mich zentrieren"></button>
-      <button id="locate" class="locate" type="button" aria-label="Karte folgt mir"><i class="ph-fill ph-navigation-arrow" aria-hidden="true"></i></button>
-      <div class="topbar">
-        <form id="mapSearch" class="search" autocomplete="off">
-          <img class="s-logo" src="subito-logo.png" alt="Subito">
-          <input id="mapQ" type="search" placeholder="Adresse suchen…" enterkeyhint="search" aria-label="Adresse suchen">
-        </form>
-        <button id="gpsPill" class="gps" type="button" aria-label="GPS-Status"><span class="g-dot"></span><span class="g-txt">GPS</span></button>
-      </div>
-      <div id="mapResults" class="results" hidden></div>
-      <div id="pickbar" class="pickbar" hidden></div>
-      <div id="card" class="card-sheet"></div>
-    </section>
+  <div id="map" aria-label="Karte"></div>
 
-    <section id="view-liste" class="view" aria-label="Liste"></section>
-    <section id="view-schicht" class="view" aria-label="Kasse"></section>
-    <section id="view-kunden" class="view" aria-label="Kunden"></section>
-    <section id="view-einst" class="view" aria-label="Mehr"></section>
-  </main>
+  <!-- oben: Tour-Übersicht + Kartenknöpfe -->
+  <div id="top">
+    <button id="tourPill" class="glass pill" type="button" aria-label="Tour anzeigen"></button>
+  </div>
+  <div id="ctrl" class="glass ctrl">
+    <button id="btnStyle" type="button" aria-label="Kartenstil wechseln"></button>
+    <button id="btnMute" type="button" aria-label="Ansagen ein/aus"></button>
+    <button id="btnLoc" type="button" aria-label="Karte folgt mir"></button>
+  </div>
 
-  <!-- Navigation: Karte · Liste · 📷 · Kasse · Mehr -->
-  <nav class="dock" aria-label="Navigation">
-    <button data-view="karte" class="on" type="button"><i class="ph-bold ph-map-trifold"></i>Karte</button>
-    <button data-view="liste" type="button"><i class="ph-bold ph-list-bullets"></i>Liste<b class="badge" id="badge" hidden></b></button>
-    <button id="btnCam" class="cam-btn" type="button" aria-label="Zettel fotografieren"><i class="ph-fill ph-camera"></i></button>
-    <button data-view="schicht" type="button"><i class="ph-bold ph-wallet"></i>Kasse</button>
-    <button data-view="einst" type="button"><i class="ph-bold ph-dots-three-circle"></i>Mehr</button>
-  </nav>
+  <!-- Navi: Abbiege-Hinweis -->
+  <div id="banner" role="status" aria-live="polite"></div>
+  <button id="recenter" class="glass" type="button"><i class="ph-fill ph-navigation-arrow" aria-hidden="true"></i> Zentrieren</button>
 
-  <!-- KAMERA direkt in der App: antippen = Foto, kein „Foto benutzen“ -->
-  <div id="cam" class="cam" hidden>
+  <!-- unten: Lieferkarten zum Wischen -->
+  <div id="dock">
+    <button id="fabCam" class="fab" type="button" aria-label="Zettel fotografieren"><i class="ph-fill ph-camera" aria-hidden="true"></i></button>
+    <div id="cards"></div>
+  </div>
+
+  <!-- Punkt auf der Karte setzen -->
+  <div id="pick" aria-hidden="true"><span class="cross"></span></div>
+  <div id="pickBar" class="glass">
+    <p>Karte verschieben, bis das Kreuz auf dem Haus ist<b id="pickTitle"></b></p>
+    <div class="two"><button class="btn" id="pickCancel" type="button">Abbrechen</button><button class="btn primary" id="pickOk" type="button">Hier ist es</button></div>
+  </div>
+
+  <!-- Blatt (Tour, Bearbeiten, Einstellungen) -->
+  <div id="sheet" class="sheet" hidden>
+    <div id="sheetBg"></div>
+    <div id="sheetPanel"><div id="sheetBody"></div></div>
+  </div>
+
+  <!-- Kamera -->
+  <div id="cam" hidden>
     <video id="camVideo" playsinline muted autoplay></video>
-    <div class="cam-frame"><span></span></div>
-    <div id="camFlash" class="cam-flash"></div>
+    <div class="cam-frame"><i></i><i></i><i></i><i></i></div>
+    <div id="camFlash"></div>
     <div class="cam-top">
-      <button id="camClose" class="cam-ic" type="button" aria-label="Schliessen">✕</button>
-      <span id="camHint" class="cam-hint">Zettel ins Feld halten · antippen</span>
-      <button id="camTorch" class="cam-ic" type="button" aria-label="Licht" hidden>🔦</button>
+      <button id="camClose" class="cbtn" type="button" aria-label="Schliessen"><i class="ph-bold ph-x"></i></button>
+      <span class="cam-hint">Zettel ins Feld · Auslöser</span>
+      <button id="camTorch" class="cbtn" type="button" aria-label="Licht" hidden><i class="ph-fill ph-flashlight"></i></button>
     </div>
     <div class="cam-bottom">
-      <div id="camThumbs" class="thumbs"></div>
+      <ul id="camList"></ul>
       <div class="cam-ctrl">
-        <label class="cam-ic lib" aria-label="Aus Fotos">🖼️<input id="camLib" type="file" accept="image/*" multiple hidden></label>
-        <button id="camShot" class="shutter" type="button" aria-label="Foto"></button>
-        <button id="camDone" class="cam-done" type="button">Fertig</button>
+        <label class="cbtn" aria-label="Aus Fotos wählen"><i class="ph-fill ph-images"></i><input id="camLib" type="file" accept="image/*" multiple hidden></label>
+        <button id="camShot" class="shutter" type="button" aria-label="Foto machen"><span></span></button>
+        <button id="camDone" class="cdone" type="button">Fertig</button>
       </div>
     </div>
   </div>
-  <input id="camFallback" type="file" accept="image/*" capture="environment" hidden>
+  <input id="camFile" type="file" accept="image/*" capture="environment" multiple hidden>
 
-  <!-- Sperrbildschirm (PIN) -->
-  <div id="lock" class="lock" hidden></div>
-  <dialog id="dlg"></dialog>
-  <!-- Eigene Popups (Fragen) im Subito-Stil -->
-  <div id="pop" class="pop" hidden></div>
-  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <div id="yay" aria-hidden="true"><span>✓</span></div>
+  <div id="toast" role="status" aria-live="polite"></div>
 
-  <script src="products.js?v=21"></script>
-  <script src="ai.js?v=21"></script>
-  <script src="map-google.js?v=21"></script>
-  <script src="map-swiss.js?v=21"></script>
-  <script src="app.js?v=21"></script>
+  <script src="util.js?v=30"></script>
+  <script src="products.js?v=30"></script>
+  <script src="slip.js?v=30"></script>
+  <script src="map.js?v=30"></script>
+  <script src="app.js?v=30"></script>
 </body>
 </html>

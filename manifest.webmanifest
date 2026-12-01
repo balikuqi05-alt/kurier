@@ -1,7 +1,7 @@
 {
   "name": "Subito",
   "short_name": "Subito",
-  "description": "Subito Kurier: Tour, Karte, Kunden, Schicht",
+  "description": "Subito Kurier: Zettel, Tour, Navi",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
