@@ -594,6 +594,7 @@ function dueMs(o) {
   const [h, m] = o.time.split(':').map(Number);
   const d = new Date(added); d.setHours(h, m, 0, 0);
   if (d.getTime() < added - 3 * 3600e3) d.setDate(d.getDate() + 1);   // z. B. 00:05, bestellt um 23:20 → nächster Tag
+  if (Date.now() - d.getTime() > 3 * 3600e3) return null;             // Zeit ist längst vorbei → nicht mehr anzeigen
   return d.getTime();
 }
 function timeText(o, eta, late, bold) {
@@ -1655,7 +1656,7 @@ function navTick() {
   if (st) {
     const d = pathLen(path, route.prog, route.stepIdx[k]);
     const then = route.steps[k + 1];
-    nav.next = { d, text: st.text, man: st.man, then: then && pathLen(path, route.stepIdx[k], route.stepIdx[k + 1]) < 150 ? then : null, k };
+    nav.next = { d, text: st.text, man: st.man, then: then && d < 250 && pathLen(path, route.stepIdx[k], route.stepIdx[k + 1]) < 150 ? then : null, k };
     // Ansagen: früh (300–600 m je nach Tempo) und kurz vorher (< 60 m)
     const fast = (lastPos.speed || 0) > 16;
     if (d < (fast ? 700 : 350) && d > 120 && !nav.said[k + 'a']) { nav.said[k + 'a'] = 1; speak(`In ${roundDist(d)}, ${st.text}`); }
@@ -1686,7 +1687,9 @@ const MAN_ICON = m => {
 };
 function navRender() {
   const el = $('#navbar'); if (!el) return;
-  const show = nav.on && nav.next && route.path;
+  const tgA = currentTarget();
+  const here = tgA && tgA.kind === 'order' && isArrived(tgA.o, tgA.c);
+  const show = nav.on && nav.next && route.path && !here;
   el.classList.toggle('show', !!show);
   if (!show) return;
   const n = nav.next;
@@ -1796,7 +1799,6 @@ function cardHtml() {
   const cash = o.pay === 'bar' && +o.amount > 0;
   const [rMin, rKm] = (route.txt || '').split(' · ');
   // Blatt wie Apple Maps: zu = das Wichtigste, hochgezogen = alle Details. Bei Ankunft automatisch offen.
-  if (arrived && sheet.autoFor !== o.id) { sheet.open = true; sheet.autoFor = o.id; }
   const open_ = sheet.open;
   const hints = (c.tags || []).map(t => `<span class="pill warn">${ic(TAG_ICON[t] || 'warning', true)} ${esc(t.replace(' – anrufen', ''))}</span>`).join('');
   const floor = o.etage ? `<span class="pill floor">${ic('buildings', true)} ${/^-?\d+$/.test(o.etage) ? (o.etage === '0' ? 'Parterre' : esc(o.etage) + '. Stock') : esc(o.etage)}</span>` : '';
