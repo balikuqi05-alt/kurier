@@ -1591,7 +1591,7 @@ const nav = { on: false, said: {}, mute: !!db.settings.navMute, next: null };
 function navStart() {
   if (!MAP) return toast('Karte lädt noch');
   if (gpsState.status !== 'ok') toast('Warte auf GPS…', 2000);
-  nav.on = true; follow = true; nav.said = {};
+  nav.on = true; follow = true; nav.said = {}; sheet.open = false;
   document.body.classList.add('nav-on');
   updateRoute(true); renderGpsPill(); renderCard();
   if (lastPos) MAP.follow(lastPos, headingOf(lastPos), true);
@@ -1763,11 +1763,13 @@ async function swissSearchRaw(q, limit, signal, bbox) {
 // ---------- Die grosse Karte unten: aktueller Kunde ----------
 function renderCard() {
   const el = $('#card'); if (!el) return;
-  const html = cardHtml();
-  if (html === el._h) return;
   const tg = currentTarget(), key = tg ? (tg.o ? tg.o.id : tg.kind + (tg.label || '')) : '';
-  const isNew = key !== el._k; el._k = key;
+  const isNew = key !== el._k; if (isNew && el._k !== undefined) sheet.open = false;
+  const html = cardHtml();
+  if (html === el._h) { el._k = key; return; }
+  el._k = key;
   el.innerHTML = isNew ? html.replace('<div class="cs', '<div class="cs new') : html; el._h = html;
+  document.body.classList.toggle('sheet-open', !!el.querySelector('.cs.open'));
   requestAnimationFrame(placeFloat);
 }
 function cardHtml() {
@@ -1793,30 +1795,42 @@ function cardHtml() {
   const arrived = isArrived(o, c), late = lateBy(o), eta = lastRoute?.eta?.[o.id];
   const cash = o.pay === 'bar' && +o.amount > 0;
   const [rMin, rKm] = (route.txt || '').split(' · ');
-  return `<div class="cs ${arrived ? 'arrived' : ''} ${late > 0 ? 'late' : ''}">
+  // Blatt wie Apple Maps: zu = das Wichtigste, hochgezogen = alle Details. Bei Ankunft automatisch offen.
+  if (arrived && sheet.autoFor !== o.id) { sheet.open = true; sheet.autoFor = o.id; }
+  const open_ = sheet.open;
+  const hints = (c.tags || []).map(t => `<span class="pill warn">${ic(TAG_ICON[t] || 'warning', true)} ${esc(t.replace(' – anrufen', ''))}</span>`).join('');
+  const floor = o.etage ? `<span class="pill floor">${ic('buildings', true)} ${/^-?\d+$/.test(o.etage) ? (o.etage === '0' ? 'Parterre' : esc(o.etage) + '. Stock') : esc(o.etage)}</span>` : '';
+  const pay = `<span class="pill ${cash ? 'cash' : 'paid'}">${cash ? `${ic('money', true)} ${fr(o.amount)} kassieren` : `${ic(o.pay === 'karte' ? 'credit-card' : 'check-circle', true)} ${o.pay === 'online' ? 'Bezahlt' : payLabel(o.pay)} · ${fr(o.amount)}`}</span>`;
+  const itemsShort = (o.items || []).map(it => `<b>${it.q}×</b> ${esc(it.n)}${it.opt ? ` <em>${esc(it.opt)}</em>` : ''}`).join('<i class="dot">·</i>');
+  return `<div class="cs ${open_ ? 'open' : ''} ${arrived ? 'arrived' : ''} ${late > 0 ? 'late' : ''}">
+    <div class="cs-grab" data-act="sheet" role="button" aria-label="${open_ ? 'Details zuklappen' : 'Alle Details zeigen'}"><span></span></div>
     <div class="cs-top">
       <div class="cs-eta">${arrived ? `${ic('map-pin', true)}<b>Angekommen</b>` : route.txt ? `${ic('car-profile', true)}<b>${esc(rMin)}</b><span>${esc(rKm || '')}</span>` : `<span class="spin"></span><span>Route…</span>`}</div>
       ${late > 0 ? `<span class="tag-late">${ic('clock', true)} ${late}′</span>` : ''}
       ${open.length > 1 ? `<div class="cs-pager"><button type="button" data-act="prev" aria-label="Vorheriger">${ic('caret-left')}</button><span>${i + 1}/${open.length}</span><button type="button" data-act="next" aria-label="Nächster">${ic('caret-right')}</button></div>` : ''}
     </div>
-    <div class="cs-addr">
+    <div class="cs-addr" data-act="sheet">
       <span class="cs-num">${i + 1}</span>
-      <div class="cs-title"><b>${esc(c.street)}</b><small>${esc([c.plz, c.ort].filter(Boolean).join(' '))}${eta ? ` · an <b class="due">${tm(eta)}</b>` : ''}${o.time && dueMs(o) ? ` · bis <b class="due">${esc(o.time)}</b>` : ''}</small></div>
+      <div class="cs-title"><b>${esc(c.street)}</b>
+        <small>${esc([c.plz, c.ort].filter(Boolean).join(' '))}${eta ? ` · an <b class="due">${tm(eta)}</b>` : ''}${o.time && dueMs(o) ? ` · bis <b class="due">${esc(o.time)}</b>` : ''}</small>
+        ${c.name ? `<span class="cs-name">${ic('user', true)} ${esc(c.name)}</span>` : ''}</div>
     </div>
-    <button type="button" class="cs-cust" data-cust="${esc(c.id)}">
-      <span class="av sm">${esc(initials(c))}</span>
-      <span class="cc-t"><b>${esc(c.name || 'Kunde')}</b><small>${[c.phone ? esc(c.phone.replace(/^(\d{3})(\d{3})(\d{2})(\d{2})$/, '$1 $2 $3 $4')) : '', (() => { const n = custStats(c).n; return n > 1 ? `${n}× bestellt` : 'neu'; })()].filter(Boolean).join(' · ')}</small></span>
-      ${ic('caret-right')}
-    </button>
-    <div class="cs-info">
-      <span class="pill ${cash ? 'cash' : 'paid'}">${cash ? `${ic('money', true)} ${fr(o.amount)} kassieren` : `${ic(o.pay === 'karte' ? 'credit-card' : 'check-circle', true)} ${o.pay === 'online' ? 'Bezahlt' : payLabel(o.pay)} · ${fr(o.amount)}`}</span>
-      ${o.etage ? `<span class="pill floor">${ic('buildings', true)} ${/^-?\d+$/.test(o.etage) ? (o.etage === '0' ? 'Parterre' : esc(o.etage) + '. Stock') : esc(o.etage)}</span>` : ''}
-      ${(c.tags || []).map(t => `<span class="pill warn">${ic(TAG_ICON[t] || 'warning', true)} ${esc(t.replace(' – anrufen', ''))}</span>`).join('')}
-      ${o.check ? `<button type="button" class="pill check" data-cust="${esc(c.id)}">${ic('seal-warning', true)} Adresse prüfen</button>` : ''}
-    </div>
-    ${o.note ? `<div class="cs-remark">${ic('chat-circle-text', true)}<span><b>Bemerkung</b>${esc(o.note)}</span></div>` : ''}
-    ${c.notes ? `<div class="cs-remark mine">${ic('note-pencil', true)}<span><b>Deine Notiz</b>${esc(c.notes)}</span></div>` : ''}
-    ${itemsHtml(o.items, 'list')}
+    <div class="cs-info">${pay}${floor}${hints}${o.check ? `<button type="button" class="pill check" data-cust="${esc(c.id)}">${ic('seal-warning', true)} Adresse prüfen</button>` : ''}</div>
+    <div class="cs-less"><div>
+      ${o.note ? `<div class="cs-line note">${ic('chat-circle-text', true)}<span>${esc(o.note)}</span></div>` : ''}
+      ${c.notes ? `<div class="cs-line mine">${ic('note-pencil', true)}<span>${esc(c.notes)}</span></div>` : ''}
+      ${itemsShort ? `<div class="cs-line food">${ic('bowl-food', true)}<span>${itemsShort}</span></div>` : ''}
+    </div></div>
+    <div class="cs-more"><div>
+      <button type="button" class="cs-cust" data-cust="${esc(c.id)}">
+        <span class="av sm">${esc(initials(c))}</span>
+        <span class="cc-t"><b>${esc(c.name || 'Kunde')}</b><small>${[c.phone ? esc(c.phone.replace(/^(\d{3})(\d{3})(\d{2})(\d{2})$/, '$1 $2 $3 $4')) : '', (() => { const n = custStats(c).n; return n > 1 ? `${n}× bestellt` : 'neu'; })()].filter(Boolean).join(' · ')}</small></span>
+        ${ic('caret-right')}
+      </button>
+      ${o.note ? `<div class="cs-remark">${ic('chat-circle-text', true)}<span><b>Bemerkung</b>${esc(o.note)}</span></div>` : ''}
+      ${c.notes ? `<div class="cs-remark mine">${ic('note-pencil', true)}<span><b>Deine Notiz</b>${esc(c.notes)}</span></div>` : ''}
+      ${itemsHtml(o.items, 'list')}
+    </div></div>
     <div class="cs-btns">
       ${c.phone ? `<a class="btn call ${late > 0 ? 'late' : ''}" href="tel:${esc(c.phone)}" aria-label="Anrufen">${ic('phone', true)}</a>` : ''}
       ${arrived || nav.on
@@ -1826,10 +1840,44 @@ function cardHtml() {
     </div>
   </div>`;
 }
+// ---------- Blatt hoch-/runterziehen (wie Apple Maps) ----------
+const sheet = { open: false, autoFor: null };
+function setSheet(open) {
+  sheet.open = open;
+  const cs = $('#card .cs'); if (!cs) return;
+  cs.classList.toggle('open', open);
+  document.body.classList.toggle('sheet-open', open);
+  const el = $('#card'); el._h = cardHtml();     // gleicher Stand → kein Neuaufbau mitten in der Animation
+  haptic();
+  setTimeout(placeFloat, 400);
+}
+function haptic() { try { navigator.vibrate?.(8); } catch (e) { /* iPhone: nicht unterstützt */ } }
+(() => {
+  const card = $('#card'); let y0 = null, dy = 0, moved = false;
+  card.addEventListener('pointerdown', e => {
+    if (!e.target.closest('.cs-grab, .cs-top, .cs-addr') || e.target.closest('button:not(.cs-grab), a')) return;
+    y0 = e.clientY; dy = 0; moved = false;
+  });
+  addEventListener('pointermove', e => {
+    if (y0 == null) return;
+    dy = e.clientY - y0; if (Math.abs(dy) > 6) moved = true;
+    const cs = $('#card .cs'); if (!cs || !moved) return;
+    const lim = sheet.open ? Math.max(0, dy) : Math.min(0, dy);
+    cs.style.transition = 'none'; cs.style.transform = `translateY(${lim * (sheet.open ? .5 : .25)}px)`;
+  }, { passive: true });
+  const end = () => {
+    if (y0 == null) return;
+    const cs = $('#card .cs'); if (cs) { cs.style.transition = ''; cs.style.transform = ''; }
+    if (moved) { if (dy < -28 && !sheet.open) setSheet(true); else if (dy > 28 && sheet.open) setSheet(false); card._drag = Date.now(); }
+    y0 = null;
+  };
+  addEventListener('pointerup', end); addEventListener('pointercancel', end);
+})();
 $('#card').addEventListener('click', e => {
   const d = e.target.closest('[data-done]'); if (d) { deliveredDialog(d.dataset.done); return; }
   const cu = e.target.closest('[data-cust]'); if (cu) { customerDialog(cu.dataset.cust); return; }
   const b = e.target.closest('[data-act]'); if (!b) return;
+  if (b.dataset.act === 'sheet') { if (Date.now() - ($('#card')._drag || 0) > 300) setSheet(!sheet.open); return; }
   const open = openStops(), tg = currentTarget();
   const i = tg && tg.o ? open.indexOf(tg.o) : 0;
   ({

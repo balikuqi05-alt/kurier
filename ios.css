@@ -1,0 +1,406 @@
+/* =====================================================================
+   Subito Kurier – ios.css
+   iOS-Look (Karten/Einstellungen/Wallet). Wird ZULETZT geladen
+   (nach style.css und motion.css) und überschreibt nur Optik.
+   Nicht angefasst: #card (Lieferkarte), #navbar, #recenter, #locate,
+   #yay, #splash – daran arbeitet jemand anderes.
+   Regeln: nur transform/opacity animieren, Kontrast AA, Tippziele ≥ 44 px.
+   ===================================================================== */
+
+:root {
+  --ios-font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", system-ui, "Helvetica Neue", Arial, sans-serif;
+  --ios-bg: #F2F3F0;          /* Seitenhintergrund, leicht grünlich */
+  --ios-fill: #ECEEE9;        /* gefüllte Felder/Knöpfe auf Weiss */
+  --ios-fill-2: #E3E6E0;      /* gefüllte Felder auf Grau */
+  --ios-2: #62675F;           /* Sekundärtext: 5.2:1 auf Grau, 5.9:1 auf Weiss */
+  --ios-sep: rgba(60, 67, 55, .2);   /* Haarlinie */
+  --ios-red: #C4000F;         /* Rot als Text: ≥ 5.3:1 auf Weiss und Grau */
+  --ios-glass: rgba(255, 255, 255, .72);
+  --ios-blur: saturate(180%) blur(22px);
+  --ios-hair: 0 0 0 .5px rgba(0, 0, 0, .06);
+  --ios-shadow: 0 8px 28px -10px rgba(20, 33, 15, .28), 0 2px 6px -2px rgba(20, 33, 15, .08);
+  --ios-shadow-lg: 0 24px 60px -20px rgba(20, 33, 15, .38), 0 4px 14px -6px rgba(20, 33, 15, .12);
+  --ios-spring: cubic-bezier(.34, 1.56, .64, 1);
+  --ios-out: cubic-bezier(.2, .8, .2, 1);
+}
+
+/* ---------- 1. Schrift: iOS-Systemschrift ---------- */
+body {
+  font-family: var(--ios-font);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+/* Breite Archivo-Effekte weg */
+h1, h2, h3, .stat b, .hero > b, .rw-b b, .addr, .av, .cd-title b, .pop-card > b, .lk-t { font-stretch: normal; }
+
+/* Grundgrösse 17 px nur in Ansichten/Blättern (Lieferkarte bleibt unberührt) */
+.view:not(#view-karte), dialog, .pop { font-size: 17px; line-height: 1.35; letter-spacing: -.2px; }
+
+/* Grauer Seitenhintergrund für alle Ansichten ausser der Karte */
+.view:not(#view-karte) {
+  background: var(--ios-bg);
+  padding-left: 16px; padding-right: 16px;
+}
+
+/* Large Title */
+h1.vh { font-size: 34px; line-height: 1.12; font-weight: 700; letter-spacing: -.4px; margin: 6px 4px 14px; }
+.vh-row { margin-bottom: 4px; }
+.vh-row h1.vh { margin-bottom: 10px; }
+
+/* Abschnittsüberschrift wie in den iOS-Einstellungen */
+.view h2, .dlg h2 {
+  font-size: 13px; font-weight: 500; letter-spacing: .02em; text-transform: uppercase;
+  color: var(--ios-2); margin: 26px 16px 7px;
+}
+.dlg h2 { margin: 22px 4px 7px; }
+
+p.hint, .hint, .sub { color: var(--ios-2); font-size: 15px; line-height: 1.4; }
+.view > p.hint { margin: -4px 4px 12px; }
+.empty { color: var(--ios-2); font-size: 16px; background: #fff; border-radius: 16px; padding: 32px 18px; }
+.warn { font-weight: 600; }
+
+/* ---------- 7. Knöpfe (nur ausserhalb der Lieferkarte) ---------- */
+:where(.view:not(#view-karte), #dlg, #pop, .maplibregl-popup-content) .btn {
+  min-height: 50px; padding: 0 20px; border-radius: 999px;
+  background: var(--ios-fill); color: var(--ink); box-shadow: none;
+  font-family: var(--ios-font); font-size: 17px; font-weight: 600; letter-spacing: -.2px;
+  transition: transform 160ms var(--ios-out), opacity 160ms var(--ios-out);
+}
+:where(.view:not(#view-karte), #dlg, #pop, .maplibregl-popup-content) .btn:active { transform: scale(.97); opacity: .82; }
+:where(.view:not(#view-karte), #dlg, #pop, .maplibregl-popup-content) .btn.primary,
+:where(.view:not(#view-karte), #dlg, #pop, .maplibregl-popup-content) .btn.ok { background: var(--green); color: var(--ink); }
+:where(.view:not(#view-karte), #dlg, #pop, .maplibregl-popup-content) .btn.call,
+:where(.view:not(#view-karte), #dlg, #pop, .maplibregl-popup-content) .btn.dark { background: var(--ink); color: #fff; }
+:where(.view:not(#view-karte), #dlg, #pop, .maplibregl-popup-content) .btn.danger { color: var(--ios-red); }
+:where(.view:not(#view-karte), #dlg, #pop, .maplibregl-popup-content) .btn.danger-fill { background: var(--red); color: #fff; }
+:where(.view:not(#view-karte), #dlg, #pop, .maplibregl-popup-content) .btn.sm { min-height: 44px; padding: 0 16px; font-size: 15px; }
+:where(.view:not(#view-karte), #dlg, #pop, .maplibregl-popup-content) .btn.big { min-height: 56px; font-size: 17px; }
+:where(.view:not(#view-karte), #dlg, #pop) .btn:disabled { opacity: .4; }
+/* Auf grauem Seitengrund: Zweitknopf weiss statt grau */
+.view:not(#view-karte) > .btn:not(.primary):not(.ok):not(.dark):not(.call) { background: #fff; box-shadow: var(--ios-hair); }
+.view:not(#view-karte) > .btn.big:not(.primary) { color: var(--ios-red); }   /* „Schicht beenden“ wie iOS-Aktion */
+.view > .btn.block { margin-top: 14px; }
+
+/* Runde Icon-Knöpfe */
+:where(.view:not(#view-karte), #dlg) .ic {
+  width: 44px; height: 44px; background: var(--ios-fill); color: var(--ink); font-size: 19px;
+  transition: transform 140ms var(--ios-out), opacity 140ms var(--ios-out);
+}
+:where(.view:not(#view-karte), #dlg) .ic:active { transform: scale(.9); opacity: .75; }
+:where(.view:not(#view-karte), #dlg) .ic.del { color: var(--ios-red); }
+.rw-a .ic { width: 44px; height: 44px; }
+.vh-row .ic.big { width: 44px; height: 44px; background: #fff; box-shadow: var(--ios-hair), var(--ios-shadow); }
+.vh-row .ic.big.dark, :where(#dlg) .ic.big.dark { background: var(--ink); color: var(--green); }
+
+/* ---------- 2. Karte: Suchleiste & GPS als Milchglas ---------- */
+.search, .gps {
+  background: var(--ios-glass);
+  -webkit-backdrop-filter: var(--ios-blur); backdrop-filter: var(--ios-blur);
+  box-shadow: var(--ios-hair), var(--ios-shadow);
+}
+.search { height: 50px; border-radius: 16px; padding: 0 14px 0 10px; gap: 10px; }
+.search input { font-size: 17px; font-weight: 500; letter-spacing: -.2px; }
+.search input::placeholder { color: var(--ios-2); opacity: 1; }
+.gps { height: 50px; min-width: 50px; border-radius: 16px; font-size: 13px; font-weight: 600; }
+/* Zustände bleiben farbig (rot / blau) */
+.gps.denied, .gps.error, .gps.none { background: var(--red); color: #fff; }
+.gps.follow { background: #1e88e5; color: #fff; }
+
+/* Suchergebnisse */
+.results {
+  top: calc(var(--safe-t) + 68px); border-radius: 16px;
+  background: rgba(255, 255, 255, .86);
+  -webkit-backdrop-filter: var(--ios-blur); backdrop-filter: var(--ios-blur);
+  box-shadow: var(--ios-hair), var(--ios-shadow-lg);
+}
+.res { position: relative; border-bottom: 0; background: transparent; padding: 12px 14px; min-height: 56px; }
+.res + .res::before { content: ""; position: absolute; top: 0; left: 60px; right: 0; height: 1px; background: var(--ios-sep); transform: scaleY(.5); transform-origin: top; }
+.res-ic { background: var(--ios-fill); }
+.res b { font-weight: 600; font-size: 16px; }
+.res small { color: var(--ios-2); font-size: 14px; }
+.res:active { background: rgba(60, 67, 55, .08); }
+
+/* ---------- 2. Dock: schwebende iOS-Tab-Bar ---------- */
+.dock {
+  left: 12px; right: 12px; padding: 6px 8px;
+  background: var(--ios-glass);
+  -webkit-backdrop-filter: var(--ios-blur); backdrop-filter: var(--ios-blur);
+  border-radius: 34px;
+  box-shadow: var(--ios-hair), 0 12px 36px -12px rgba(20, 33, 15, .35), 0 2px 8px -4px rgba(20, 33, 15, .12);
+}
+.dock button {
+  color: var(--ios-2); font-family: var(--ios-font); font-size: 10.5px; font-weight: 600; letter-spacing: 0;
+  gap: 3px; border-radius: 22px; background: none;
+}
+.dock button i {
+  display: grid; place-items: center; width: 54px; height: 30px; border-radius: 999px;
+  font-size: 23px; line-height: 1; vertical-align: 0;
+}
+/* Aktiver Tab: Ink-Icon + Label, zarte grüne Kapsel hinter dem Icon */
+.dock button.on { background: none; color: var(--ink); }
+.dock button.on i { background: rgba(141, 221, 88, .42); }
+.dock .badge { top: 2px; right: calc(50% - 28px); box-shadow: 0 0 0 2px #fff; }
+
+/* Kamera in der Mitte: Ink-Kreis, grünes Icon, Feder beim Drücken */
+.dock .cam-btn {
+  width: 64px; height: 64px; margin: -28px auto 0; border-radius: 50%;
+  background: var(--ink); color: var(--green);
+  box-shadow: 0 0 0 4px rgba(255, 255, 255, .92), 0 14px 28px -10px rgba(20, 33, 15, .6);
+  transition: transform 420ms var(--ios-spring);
+}
+.dock .cam-btn i { width: auto; height: auto; background: none; font-size: 29px; color: var(--green); }
+.dock .cam-btn:active { transform: scale(.88); transition-duration: 120ms; transition-timing-function: var(--ios-out); }
+
+/* ---------- 3. Listen: iOS „inset grouped“ ---------- */
+/* Liste */
+.rows {
+  gap: 0; margin: 0 0 8px; background: #fff; border-radius: 16px; overflow: hidden;
+  box-shadow: var(--ios-hair);
+}
+.rw {
+  position: relative; background: transparent; border-radius: 0; box-shadow: none;
+  padding: 11px 12px 11px 14px; min-height: 64px; gap: 12px;
+  transition: opacity 160ms var(--ios-out);
+}
+.rw + .rw::before {
+  content: ""; position: absolute; top: 0; left: 60px; right: 0; height: 1px;
+  background: var(--ios-sep); transform: scaleY(.5); transform-origin: top;
+}
+.rw:active { transform: none; background: rgba(60, 67, 55, .07); }
+.rw.now { background: #EFF8E7; box-shadow: none; }
+.rw.now::after { content: ""; position: absolute; left: 0; top: 10px; bottom: 10px; width: 4px; border-radius: 0 4px 4px 0; background: var(--green); }
+.rw-n { width: 32px; height: 32px; font-size: 15px; font-weight: 700; }
+.rows.done { opacity: 1; }
+.rows.done .rw { opacity: .6; }
+.rows.done .rw-n { background: var(--ios-fill); color: var(--ios-2); }
+.rw-b b { font-size: 17px; font-weight: 600; letter-spacing: -.3px; }
+.rw-b small { color: var(--ios-2); font-size: 14px; }
+.rw-it em { color: var(--ink-2); font-weight: 500; }
+.rw-a { gap: 6px; }
+@media (hover: hover) { .rw:hover { box-shadow: none; background: rgba(60, 67, 55, .04); } }
+
+/* Kunden */
+.searchbox {
+  background: var(--ios-fill-2); box-shadow: none; border-radius: 12px; padding: 0 12px; gap: 8px; margin: 0 0 16px; min-height: 44px;
+}
+.searchbox i { color: var(--ios-2); font-size: 18px; }
+.searchbox input { min-height: 44px; font-size: 17px; }
+.searchbox input::placeholder { color: var(--ios-2); opacity: 1; }
+.clist { gap: 0; background: #fff; border-radius: 16px; overflow: hidden; box-shadow: var(--ios-hair); }
+.clist .empty { border-radius: 0; }
+.crow {
+  position: relative; background: transparent; border-radius: 0; box-shadow: none;
+  padding: 10px 14px 10px 14px; min-height: 64px;
+  transition: opacity 160ms var(--ios-out);
+}
+.crow + .crow::before {
+  content: ""; position: absolute; top: 0; left: 72px; right: 0; height: 1px;
+  background: var(--ios-sep); transform: scaleY(.5); transform-origin: top;
+}
+.crow:active { transform: none; background: rgba(60, 67, 55, .07); }
+@media (hover: hover) { .crow:hover { box-shadow: none; background: rgba(60, 67, 55, .04); } }
+.crow-b b { font-size: 17px; font-weight: 600; letter-spacing: -.3px; }
+.crow-b small, .crow-n small { color: var(--ios-2); font-size: 14px; }
+.crow-n b { font-size: 16px; font-weight: 600; }
+.crow-tags { color: var(--ios-red); }
+.av { font-weight: 700; letter-spacing: -.3px; }
+
+/* Mehr: Menüzeile als eigene weisse Gruppe mit grüner Icon-Kachel */
+.menu-row {
+  background: #fff; border-radius: 16px; padding: 10px 14px; min-height: 56px; margin: 0 0 22px;
+  box-shadow: var(--ios-hair); gap: 12px;
+}
+.menu-row:active { transform: none; background: #F7F8F5; }
+.menu-row span { width: 32px; height: 32px; border-radius: 9px; background: var(--green); display: grid; place-items: center; font-size: 17px; flex: none; }
+.menu-row b { font-size: 17px; font-weight: 500; letter-spacing: -.3px; }
+.menu-row small { background: none; padding: 0; color: var(--ios-2); font-weight: 400; font-size: 17px; }
+.menu-row i { color: #A3A8A0; font-size: 24px; font-weight: 400; }
+
+/* Aufklapp-Gruppen: weiss, ohne Rahmen; direkt folgende bilden eine Gruppe */
+.acc { background: #fff; border-radius: 16px; box-shadow: var(--ios-hair); margin: 12px 0; padding: 0 16px; position: relative; }
+.acc + .acc { margin-top: 0; border-top-left-radius: 0; border-top-right-radius: 0; }
+.acc:has(+ .acc) { margin-bottom: 0; border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+.acc + .acc::before { content: ""; position: absolute; top: 0; left: 16px; right: 0; height: 1px; background: var(--ios-sep); transform: scaleY(.5); transform-origin: top; }
+.acc summary { padding: 0; min-height: 52px; font-size: 17px; font-weight: 500; letter-spacing: -.3px; }
+/* Chevron als feiner Winkel (dreht beim Öffnen nach unten) */
+.acc summary::after {
+  content: ""; width: 8px; height: 8px; flex: none; margin: 0 4px 0 12px;
+  border-right: 2px solid #A3A8A0; border-bottom: 2px solid #A3A8A0; border-radius: 1px;
+  transform: rotate(-45deg);
+}
+.acc[open] summary::after { transform: rotate(45deg); }
+.acc[open] { padding-bottom: 16px; }
+.acc[open] summary { margin-bottom: 4px; }
+.acc .row { margin: 12px 0 4px; }
+
+/* Kasse: Wallet-Karte */
+.hero {
+  background: linear-gradient(150deg, #24381C 0%, #14210F 58%, #101A0C 100%);
+  border-radius: 22px; padding: 20px 20px 18px; margin: 0 0 16px;
+  box-shadow: 0 22px 44px -22px rgba(20, 33, 15, .7), 0 2px 6px -2px rgba(20, 33, 15, .2);
+}
+.hero small { color: #CFE8BD; font-size: 13px; font-weight: 600; letter-spacing: .02em; text-transform: uppercase; }
+.hero > b { font-size: 46px; font-weight: 700; letter-spacing: -1.2px; font-variant-numeric: tabular-nums; margin: 4px 0 14px; }
+.hero-row { font-size: 15px; font-weight: 500; color: #E7F3DD; padding-top: 12px; border-top: .5px solid rgba(255, 255, 255, .14); }
+.hero-row b { font-weight: 600; font-variant-numeric: tabular-nums; }
+.hero.light { background: #fff; box-shadow: var(--ios-hair); }
+.hero.light small { color: var(--ios-2); }
+.hero.light > b { font-size: 24px; letter-spacing: -.4px; color: var(--ink); }
+.hero.light .hero-row { color: var(--ios-2); border-top-color: var(--ios-sep); }
+.summary { gap: 8px; }
+.stat { background: var(--ios-bg); border-radius: 12px; padding: 12px; }
+.stat b { font-size: 20px; font-weight: 700; letter-spacing: -.4px; font-variant-numeric: tabular-nums; }
+.stat small { color: var(--ios-2); font-size: 12px; }
+
+/* Tabellen mit Haarlinien */
+table.t { font-size: 15px; font-variant-numeric: tabular-nums; }
+table.t td, table.t th { padding: 11px 2px; border-bottom: .5px solid var(--ios-sep); }
+table.t th { font-weight: 600; }
+table.t tr:last-child td, table.t tr:last-child th { border-bottom: 0; }
+
+.priv { background: var(--ios-bg); border-radius: 12px; padding: 2px 14px; }
+.keyst span { background: var(--ios-fill); box-shadow: none; color: var(--ios-2); font-weight: 600; }
+.keyst span.on { background: var(--ink); color: #fff; }
+.credits { color: var(--ios-2); font-size: 12px; margin-top: 22px; }
+.view a { color: var(--ink); font-weight: 600; }
+
+/* ---------- 4. Dialog als iOS-Sheet ---------- */
+#dlg {
+  border-radius: 22px 22px 0 0; background: #fff;
+  box-shadow: 0 -10px 40px -12px rgba(0, 0, 0, .22);
+  width: min(560px, 100%); max-width: 100%; max-height: 92vh;
+}
+#dlg::backdrop {
+  background: rgba(0, 0, 0, .25);
+  -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px);
+}
+.dlg { padding: 8px 20px calc(20px + var(--safe-b)); }
+/* Griff oben */
+.dlg::before { width: 36px; height: 5px; border-radius: 3px; background: rgba(60, 60, 67, .3); margin: 0 auto 18px; }
+.dlg h3 { font-size: 24px; font-weight: 700; letter-spacing: -.4px; line-height: 1.15; margin: 0 0 6px; }
+.dlg .sub { margin: 0 0 4px; }
+.dlg .foot { gap: 10px; margin-top: 22px; }
+.dlg .row { gap: 10px; }
+.dlg .row > .btn { padding: 0 12px; font-size: 15px; white-space: nowrap; }
+.bigbtns { gap: 10px; }
+.bigbtns .btn { min-height: 56px; font-size: 17px; }
+.foot.sticky { background: linear-gradient(rgba(255, 255, 255, 0), #fff 35%); }
+
+/* Formularfelder: gefüllt, 12 px Radius, 17 px (kein iOS-Zoom) */
+label.f { margin: 16px 4px 6px; font-size: 13px; font-weight: 500; color: var(--ios-2); letter-spacing: 0; }
+input, select, textarea {
+  min-height: 48px; padding: 12px 14px; border: 0; border-radius: 12px;
+  background: var(--ios-fill); box-shadow: none;
+  font-family: var(--ios-font); font-size: 17px; letter-spacing: -.2px; color: var(--ink);
+}
+input::placeholder, textarea::placeholder { color: #7A7F77; opacity: 1; }   /* 4.0:1 – nur Platzhalter */
+input:focus, select:focus, textarea:focus { background: #fff; box-shadow: inset 0 0 0 2px #3D8A14; }
+textarea { border-radius: 12px; min-height: 96px; }
+select {
+  -webkit-appearance: none; appearance: none; padding-right: 38px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%2362675F' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 14px center;
+}
+/* Kontrollkästchen nicht wie Felder */
+input[type="checkbox"], input[type="radio"] { background: none; padding: 0; border-radius: 6px; min-height: 0; box-shadow: none; }
+.toggle { font-size: 16px; gap: 12px; min-height: 44px; }
+.toggle input { width: 24px; height: 24px; min-height: 24px; accent-color: #3D8A14; flex: none; }
+/* Auf grauem Seitengrund (Kasse/Mehr ausserhalb Gruppen) Felder weiss */
+.view:not(#view-karte) > input { background: #fff; }
+
+/* Auswahl-Chips, Kacheln, Orte: gefüllt statt umrandet */
+.tips { gap: 8px; }
+.tips button { min-height: 50px; box-shadow: none; background: var(--ios-fill); font-family: var(--ios-font); font-size: 17px; font-weight: 600;
+  transition: transform 140ms var(--ios-out), opacity 140ms; }
+.tips button.on { background: var(--green); }
+.tagpick button { box-shadow: none; background: var(--ios-fill); min-height: 44px; font-family: var(--ios-font); }
+.tagpick button.on { background: var(--green); }
+.tt { box-shadow: none; background: var(--ios-fill); border-radius: 14px; min-height: 52px; font-family: var(--ios-font); font-size: 14px; font-weight: 600; }
+.tt i { color: var(--ios-2); }
+.tt.on { background: var(--ink); color: #fff; }
+.tt.on i { color: var(--green); }
+.spot { box-shadow: none; background: var(--ios-fill); border-radius: 14px; }
+.spot.set { background: #EFF8E7; box-shadow: none; }
+.spot-t small { color: var(--ios-2); }
+.spot-a .ic { width: 44px; height: 44px; background: #fff; box-shadow: none; }
+.cd-stats span { background: var(--ios-fill); border-radius: 12px; color: var(--ios-2); font-size: 12px; }
+.cd-stats b { font-weight: 700; font-variant-numeric: tabular-nums; }
+.cd-title b { font-weight: 700; letter-spacing: -.4px; }
+.cd-title small { color: var(--ios-2); }
+.known { box-shadow: none; background: #EFF8E7; border-radius: 14px; padding: 12px 14px; font-size: 15px; }
+.chip { box-shadow: none; background: var(--ios-fill); }
+.note { background: var(--ios-fill); border-radius: 12px; }
+.change { background: #EFF8E7; border-radius: 14px; }
+.change b { font-weight: 700; font-variant-numeric: tabular-nums; }
+.item { box-shadow: none; background: var(--ios-fill); border-radius: 14px; }
+#dlg .acc { background: var(--ios-bg); box-shadow: none; }
+.linkbtn { min-height: 44px; color: var(--ink-2); font-family: var(--ios-font); font-size: 15px; font-weight: 600; }
+.linkbtn.danger { color: var(--ios-red); }
+pre.raw { background: var(--ios-fill); }
+
+/* ---------- 5. Frage-Popup #pop als iOS-Alert ---------- */
+.pop.show { background: rgba(0, 0, 0, .25); }
+.pop-card {
+  width: min(300px, 100%); padding: 22px 16px 0; border-radius: 14px; overflow: hidden;
+  background: rgba(250, 251, 249, .86);
+  -webkit-backdrop-filter: saturate(180%) blur(30px); backdrop-filter: saturate(180%) blur(30px);
+  box-shadow: 0 30px 70px -20px rgba(0, 0, 0, .45);
+  transform: scale(1.1); opacity: 0;
+}
+.pop.show .pop-card { transform: none; opacity: 1; }
+.pop-ic { width: 44px; height: 44px; margin: 0 auto 10px; font-size: 24px; background: #E4F4D8; color: #2F6E0E; }
+.pop-ic.danger { background: #FDE5E4; color: var(--ios-red); }
+.pop-card > b { font-size: 17px; font-weight: 600; letter-spacing: -.4px; line-height: 1.3; }
+.pop-card p { font-size: 14px; color: #3F443C; margin-top: 4px; line-height: 1.38; }
+.pop-card textarea { margin-top: 14px; min-height: 120px; background: #fff; box-shadow: inset 0 0 0 .5px var(--ios-sep); font-size: 16px; }
+.pop-btns2 { position: relative; margin: 20px -16px 0; gap: 0; grid-template-columns: 1fr 1fr; }
+.pop-btns2::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 1px; background: var(--ios-sep); transform: scaleY(.5); transform-origin: top; }
+.pop-btns2::after { content: ""; position: absolute; top: 0; bottom: 0; left: 50%; width: 1px; background: var(--ios-sep); transform: scaleX(.5); }
+#pop .pop-btns2 .btn {
+  min-height: 48px; border-radius: 0; background: none; box-shadow: none;
+  color: var(--ink); font-size: 17px; font-weight: 400;
+}
+#pop .pop-btns2 .btn:active { transform: none; background: rgba(60, 67, 55, .1); opacity: 1; }
+#pop .pop-btns2 .btn.primary { font-weight: 600; }
+#pop .pop-btns2 .btn.danger-fill { color: var(--ios-red); font-weight: 600; }
+
+/* ---------- 6. Meldung #toast: Dynamic-Island-Banner ---------- */
+.toast {
+  top: calc(var(--safe-t) + 10px); bottom: auto;
+  min-height: 48px; padding: 8px 20px 8px 8px; gap: 10px;
+  max-width: min(360px, calc(100vw - 24px)); width: max-content;
+  background: var(--ink); color: #fff; border-radius: 999px;
+  font-family: var(--ios-font); font-size: 15px; font-weight: 600; letter-spacing: -.2px; line-height: 1.3;
+  box-shadow: 0 16px 40px -12px rgba(0, 0, 0, .5), 0 0 0 .5px rgba(255, 255, 255, .08) inset;
+  -webkit-backdrop-filter: none; backdrop-filter: none;
+  transform: translate(-50%, -28px) scale(.86); opacity: 0;
+  transition: opacity 160ms var(--m-in, ease-in), transform 200ms var(--m-in, ease-in);
+}
+.toast.show {
+  transform: translate(-50%, 0) scale(1); opacity: 1;
+  transition: opacity 180ms var(--ios-out), transform 520ms var(--ios-spring);
+}
+.t-ic { width: 32px; height: 32px; background: var(--green); }
+.t-ic i { color: var(--ink); font-size: 19px; }
+.toast.warn .t-ic { background: #FFD54A; }
+
+/* ---------- 8. Karten-Popups wie iOS-Callout ---------- */
+.maplibregl-popup-content {
+  border-radius: 14px !important; padding: 12px 14px !important;
+  font: 500 15px/1.35 var(--ios-font) !important; letter-spacing: -.2px; color: var(--ink);
+  box-shadow: 0 0 0 .5px rgba(0, 0, 0, .06), 0 12px 32px -10px rgba(20, 33, 15, .35) !important;
+}
+.maplibregl-popup-content b { font-weight: 600; }
+.maplibregl-popup-content small { color: var(--ios-2); font-size: 13px; }
+.maplibregl-popup-content .pop-btns { margin-top: 10px; }
+.maplibregl-popup-content .pop-btns .btn { min-height: 44px; }
+.gm-pop { font-family: var(--ios-font); font-weight: 500; font-size: 15px; }
+.gm-style .gm-style-iw-c { border-radius: 14px !important; }
+
+/* Weniger Bewegung: motion.css schaltet bereits alle Übergänge aus;
+   hier zusätzlich die Startzustände neutral halten. */
+@media (prefers-reduced-motion: reduce) {
+  .pop-card { transform: none; }
+  .toast { transform: translate(-50%, 0); }
+}
