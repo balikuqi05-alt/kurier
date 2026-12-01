@@ -656,3 +656,11 @@ body.nav-on #card .cs.open { max-height: 62vh; }
 .cs-line .dot { font-style: normal; margin: 0 6px; color: var(--ink-3); }
 @media (prefers-reduced-motion: reduce) { .cs-less, .cs-more, #card .cs { transition: none; } }
 body.sheet-open .locate { opacity: 0; pointer-events: none; transform: scale(.8); }
+
+/* v20: Essen mit Bildern auch im zugeklappten Blatt */
+.items.chips { margin: 10px -14px 0; padding: 2px 14px 4px; gap: 8px; }
+.items.chips .it { padding: 4px 14px 4px 4px; max-width: 82%; }
+.items.chips .it-img { width: 48px; height: 48px; }
+.items.chips .it-t b { font-size: 15px; }
+.items.chips .it-t small { color: #8A3B00; font-weight: 700; font-size: 12.5px; }
+body.nav-on #card .items.chips .it-img { width: 40px; height: 40px; }

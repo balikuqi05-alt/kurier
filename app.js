@@ -1166,7 +1166,7 @@ const initials = (c) => {
 // Produkte einer Bestellung: runde Subito-Bilder mit Anzahl
 function itemsHtml(items, big) {
   if (!items || !items.length) return '';
-  return `<div class="items ${big === 'list' ? 'list' : big ? 'big' : ''}">${items.map(it => `
+  return `<div class="items ${big === 'list' ? 'list' : big === 'chips' ? 'chips' : big ? 'big' : ''}">${items.map(it => `
     <div class="it">
       <span class="it-img">${it.img ? `<img src="${esc(it.img)}" alt="" loading="lazy" referrerpolicy="no-referrer-when-downgrade">` : ic('bowl-food')}<b>${it.q}</b></span>
       <span class="it-t"><b>${esc(it.n)}</b>${it.opt ? `<small>${esc(it.opt)}</small>` : ''}</span>
@@ -1819,7 +1819,7 @@ function cardHtml() {
     <div class="cs-less"><div>
       ${o.note ? `<div class="cs-line note">${ic('chat-circle-text', true)}<span>${esc(o.note)}</span></div>` : ''}
       ${c.notes ? `<div class="cs-line mine">${ic('note-pencil', true)}<span>${esc(c.notes)}</span></div>` : ''}
-      ${itemsShort ? `<div class="cs-line food">${ic('bowl-food', true)}<span>${itemsShort}</span></div>` : ''}
+      ${(o.items || []).length ? itemsHtml(o.items, 'chips') : ''}
     </div></div>
     <div class="cs-more"><div>
       <button type="button" class="cs-cust" data-cust="${esc(c.id)}">
